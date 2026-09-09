@@ -1,0 +1,60 @@
+{
+  "customers": [
+    {
+      "id": "1",
+      "name": "Khaled Elkaabi",
+      "email": "elkaabi@gmail.com",
+      "company": "Marjane Inc",
+      "phone": "+212 6 555-12347",
+      "ice": "12345678"
+    },
+    {
+      "id": "2",
+      "name": "Sarah Alaoui",
+      "email": "sarah@techcorp.io",
+      "company": "2M Sarl",
+      "phone": "+212 6 111-22334",
+      "ice": "87654321"
+    },
+    {
+      "id": "3",
+      "name": "Mohammed Alami",
+      "email": "m.alami@startup.ma",
+      "company": "Maghreb Solutions",
+      "phone": "+212 6 998-87766",
+      "ice": "11223344"
+    },
+    {
+      "id": "4",
+      "name": "Youssef Bennani",
+      "email": "youssef.bennani@atlaslogistics.ma",
+      "company": "Atlas Distribution",
+      "phone": "+212 6 612-34567",
+      "ice": "00154879"
+    },
+    {
+      "id": "5",
+      "name": "Fatima Zahra Tazi",
+      "email": "fz.tazi@casatech.com",
+      "company": "CasaTech Group",
+      "phone": "+212 6 789-01234",
+      "ice": "00298371"
+    },
+    {
+      "id": "6",
+      "name": "Mehdi Benjelloun",
+      "email": "m.benjelloun@ocpsolutions.ma",
+      "company": "OCP Solutions",
+      "phone": "+212 6 334-55667",
+      "ice": "00348291"
+    },
+    {
+      "id": "7",
+      "name": "Amina Chraibi",
+      "email": "amina.chraibi@menaraholding.ma",
+      "company": "Menara Holding",
+      "phone": "+212 6 223-44556",
+      "ice": "00492810"
+    }
+  ]
+}

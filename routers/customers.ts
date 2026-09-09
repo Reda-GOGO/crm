@@ -17,6 +17,8 @@ router.get("/", async (req, res, next) => {
         ...where,
         OR: [
           { name: { contains: query.search } },
+          { company: { contains: query.search } },
+          { ice: { contains: query.search } },
         ],
       };
     }

@@ -88,7 +88,7 @@ function SaleItems({
     <div className="w-full">
       <div className="flex w-full">
         <span className="text-sm uppercase text-muted-foreground">
-          {lines.length} Selected Items
+          {lines.length} Items Selected
         </span>
       </div>
       {

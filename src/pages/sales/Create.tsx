@@ -18,13 +18,15 @@ export default function Create() {
 function Content({ form }: { form: useSaleFormReturnType }) {
   return (
     <div className="grid grid-cols-12 gap-6">
-      <div className="col-span-12 lg:col-span-8 flex flex-col gap-2">
+      <div className="col-span-12 lg:col-span-8 flex flex-col gap-4">
         <Forms.Items form={form} />
-        <Forms.Payment form={form} />
+        <Forms.Summary form={form} />
+        <Forms.Activity />
       </div>
       <div className="col-span-12 flex flex-col gap-6 lg:col-span-4">
-        <Forms.Customer />
-        <Forms.OrderDocument />
+        <Forms.Customer form={form} />
+        <Forms.OrderConfig />
+        <Forms.Payment />
       </div>
     </div>
   )

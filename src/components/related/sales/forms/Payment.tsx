@@ -1,66 +1,93 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatNumber, stringfyPrice } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
-import type { useSaleFormReturnType } from "@/hooks/forms/useSaleForm";
-import { Price } from "@/components/shared/Price";
+import { useState } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import Row from "@/components/shared/Row";
+import { Button } from "@/components/ui/button";
+import { paymentMethods, statuses } from "@/constants/Icons";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Settings } from "lucide-react";
+
+function MethodField() {
+  const [active, setActive] = useState("Espèce");
+  return (
+    <Field>
+      <Label htmlFor="type" className="text-sm font-medium py-2">
+        Payment Method
+      </Label>
+
+      <Row className="gap-1 flex-wrap">
+        {
+          paymentMethods.map((type) => (
+            <Button
+              key={type.key}
+              onClick={() => setActive(type.label)}
+              variant="secondary"
+              className={cn(
+                " text-xs h-7  px-4 py-1 rounded-full transition-all duration-200",
+                type.label === active ? " border-2 border-primary " : ""
+              )}
+            >
+              {type.label}
+            </Button>
+          ))
+        }
+      </Row>
 
 
-export function Payment({ form }: { form: useSaleFormReturnType }) {
+      <FieldDescription>
+        initial value is <span className="font-semibold">Espèce</span>
+      </FieldDescription>
+    </Field>
+  )
+}
 
-  const totalAmount = form.lines.totalAmount;
-  const totalTax = totalAmount * 0.2;
-  const totalWithTax = totalAmount + totalTax;
-  const totalProfit = form.lines.totalProfit;
-  const items = form.lines.items
+function StatusField() {
+  return (
+    <Field>
+      <Label htmlFor="type" className="text-sm font-medium py-2">
+        Payment Status
+      </Label>
+
+      <RadioGroup defaultValue="Pending" className="w-fit">
+        {
+          statuses.map((status) =>
+          (
+            <Field key={status.label} orientation="horizontal" >
+              <RadioGroupItem key={status.label} value={status.key} />
+              <FieldLabel htmlFor={status.key} className="font-normal">
+                <status.icon className="h-4 w-4" />
+                {status.label}
+              </FieldLabel>
+            </Field>
+          ))
+        }
+      </RadioGroup>
+
+
+      <FieldDescription>
+        initial value is <span className="font-semibold">Pending</span>
+      </FieldDescription>
+    </Field>
+  )
+}
+export function Payment() {
+
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm"> Payment Summary</CardTitle>
+        <CardTitle className="text-sm"> Payment Settings</CardTitle>
       </CardHeader>
       <CardContent className="flex gap-2 flex-col">
-        <div className="flex justify-between text-sm text-muted-foreground">
-          <span>Subtotal ({items.length} items)</span>
-          <Price value={formatNumber(totalAmount)} />
-        </div>
 
-        <div className="flex flex-col space-y-1">
-          <Label htmlFor="discount" className="text-sm font-medium py-2">
-            Discount (MAD)
-          </Label>
-          <Input
-            id="discount"
-            type="number"
-            min={0}
-            disabled
-            placeholder="Enter discount amount"
-          />
-        </div>
-
-        <div className="flex justify-between text-sm text-muted-foreground">
-          <span>Tax (20%)</span>
-          <Price value={formatNumber(totalTax)} />
-        </div>
-
-        <div className="flex justify-between text-sm text-muted-foreground">
-          <span>Profit</span>
-          <Price value={formatNumber(totalProfit)} />
-        </div>
-
-        <div className="border-t pt-4 flex justify-between items-center font-medium text-base">
-          <span>Total</span>
-          <Price value={formatNumber(totalWithTax)} />
-        </div>
-
-        <div className="flex flex-col space-y-1 pt-4">
-          <Label className="text-sm font-medium">
-            Total Amount in French Words
-          </Label>
-          <div className="p-2 border rounded-md bg-muted text-sm text-muted-foreground leading-relaxed">
-            {stringfyPrice(totalWithTax)}
-          </div>
-        </div>
+        <MethodField />
+        <StatusField />
+        <Button>
+          <Settings />
+          Advanced settings
+        </Button>
       </CardContent>
     </Card>
   );

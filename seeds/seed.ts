@@ -1,6 +1,7 @@
 import pro_data from "./products/data.json" with { type: "json" };
 import database from "../services/database";
 import col_data from "./collections/data.json" with { type: "json" };
+import cus_data from "./customers/data.json" with { type: "json" };
 
 const collections = col_data.collections;
 for (const collection of collections) {
@@ -54,5 +55,26 @@ for (const product of products) {
     })
   } catch (e) {
     console.log("Error during product seeding : ", e)
+  }
+}
+
+
+
+const customers = cus_data.customers;
+
+
+for (const customer of customers) {
+  try {
+    await database.customer.create({
+      data: {
+        name: customer.name,
+        email: customer.email,
+        company: customer.company,
+        phone: customer.phone,
+        ice: customer.ice,
+      }
+    })
+  } catch (e) {
+    console.log("Error during customer seeding : ", e)
   }
 }
