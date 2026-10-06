@@ -2,14 +2,15 @@ import Forms from "@/components/related/products/forms";
 import { Heading } from "@/components/related/products/Heading";
 import Back from "@/components/shared/Back";
 import { useProductForm, type useProductFormReturnType } from "@/hooks/forms/useProductForm";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 export default function Update() {
   const { handle } = useParams();
+  const navigate = useNavigate();
 
   const form = useProductForm({ mode: "update", handle: handle! });
   return (
-    <Back>
+    <Back cb={() => navigate(`/products`)}>
       <div className="mx-auto w-full max-w-7xl py-6">
         <Heading mode="update" isSaving={form.isSaving} save={form.save} />
         <Content form={form} />

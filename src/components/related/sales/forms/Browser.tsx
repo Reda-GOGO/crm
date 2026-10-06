@@ -132,14 +132,11 @@ function Content({
                     )
                   )
                 }
-
-                {items.length > 0 && (
-                  <InfiniteLoader
-                    ref={observerTarget}
-                    loading={list.loading}
-                    hasMore={meta.hasMore}
-                  />
-                )}
+                <InfiniteLoader
+                  ref={observerTarget}
+                  loading={list.loading}
+                  hasMore={meta.hasMore}
+                />
               </div>
               <ScrollBar />
             </ScrollArea>

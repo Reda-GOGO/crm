@@ -1,17 +1,16 @@
 import { useState } from "react";
 
 export type CustomerType = {
-  id?: string | number
+  id: number
   name: string
   email: string
   company?: string
   phone?: string
   ice?: string
-  isNew?: boolean
-  isAnonymous?: boolean
+  mode: "empty" | "new" | "existing" | "anonymous"
 }
 
-function initialize() {
+function initialize(): CustomerType {
   return {
     id: 0,
     name: "",
@@ -19,16 +18,30 @@ function initialize() {
     company: "",
     phone: "",
     ice: "",
-    isNew: true,
-    isAnonymous: false,
+    mode: "empty",
   }
 }
+
+export type useSaleCustomerFormReturnType = ReturnType<typeof useSaleCustomerForm>;
 
 export function useSaleCustomerForm() {
   const [customer, setCustomer] = useState<CustomerType>(initialize());
 
+  const isEmpty = () => {
+    return customer.mode === "empty"
+  }
+  const clear = () => {
+    setCustomer(initialize());
+  }
+
+  const set = (payload: Partial<CustomerType>) => {
+    setCustomer((prev) => ({ ...prev, ...payload }));
+  }
+
   return {
-    customer,
-    setCustomer,
+    value: customer,
+    clear: clear,
+    set: set,
+    isEmpty: isEmpty
   }
 }

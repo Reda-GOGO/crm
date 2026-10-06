@@ -1,7 +1,21 @@
-import { useState } from "react"
+import { forwardRef } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2, Check, Hash, Info, Mail, Phone, Plus, Search, User, UserCheck, UserMinus, UserPlus, X } from "lucide-react"
+import {
+  Building2,
+  Check,
+  FileExclamationPoint,
+  Hash,
+  Info,
+  ListFilter,
+  Loader2,
+  Mail,
+  Phone,
+  Plus,
+  Search,
+  User,
+  UserCheck, UserMinus, UserPlus, X
+} from "lucide-react"
 import { Field } from "@/components/ui/field"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -9,28 +23,19 @@ import { Button } from "@/components/ui/button"
 import Col from "@/components/shared/Col"
 import Row from "@/components/shared/Row"
 import type { useSaleFormReturnType } from "@/hooks/forms/useSaleForm"
+import { useList } from "@/hooks/useList"
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { List } from "@/components/shared/listing/List"
+import { useTranslation } from "react-i18next"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import type { CustomerType, useSaleCustomerFormReturnType } from "@/hooks/forms/useSaleCustomerForm"
 
-// Mock database for existing customers
-const MOCK_CUSTOMERS = [
-  { id: "1", name: "John Doe", email: "john@example.com", company: "Acme Inc", phone: "+212 6 555-12347", ice: "12345678" },
-  { id: "2", name: "Sarah Smith", email: "sarah@techcorp.io", company: "TechCorp", phone: "+212 6 111-22334", ice: "87654321" },
-  { id: "3", name: "Mohammed Alami", email: "m.alami@startup.ma", company: "Maghreb Solutions", phone: "+212 6 998-87766", ice: "11223344" },
-  { id: "4", name: "Taleb Alami", email: "m.taleb@startup.ma", company: "Maghreb Tech", phone: "+212 6 998-87766", ice: "11223344" },
-]
 
-export type CustomerType = {
-  id?: string
-  name: string
-  email: string
-  company?: string
-  phone?: string
-  ice?: string
-  isNew?: boolean
-  isAnonymous?: boolean
-}
 
 export function Customer({ form }: { form: useSaleFormReturnType }) {
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerType | null>(null)
+  const customer = form.customer;
+
 
   return (
     <Card className="overflow-hidden">
@@ -40,26 +45,26 @@ export function Customer({ form }: { form: useSaleFormReturnType }) {
             <Info className="h-3.5 w-3.5 text-primary" />
             Customer
           </span>
-          {selectedCustomer && (
+          {!customer.isEmpty() && (
             <Button
               variant="ghost"
               size="sm"
               className="h-6 px-2 text-[10px] text-muted-foreground hover:text-destructive"
-              onClick={() => setSelectedCustomer(null)}
+              onClick={() => customer.clear()}
             >
               <X className="mr-1 h-3 w-3" /> Change
             </Button>
           )}
         </CardTitle>
         <CardDescription>
-          {selectedCustomer ? "Active customer assigned to this sale" : "Select customer or create new customer for the sale"}
+          {!customer.isEmpty() ? "Active customer assigned to this sale" : "Select customer or create new customer for the sale"}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {selectedCustomer ? (
-          <Actual customer={selectedCustomer} onClear={() => setSelectedCustomer(null)} />
+        {!customer.isEmpty() ? (
+          <Actual customer={customer.value} onClear={() => customer.clear()} />
         ) : (
-          <Content onSelect={setSelectedCustomer} />
+          <Content form={customer} />
         )}
       </CardContent>
     </Card>
@@ -88,7 +93,7 @@ function Anonymous({ onClear }: { onClear: () => void }) {
 }
 
 function Actual({ customer, onClear }: { customer: CustomerType; onClear: () => void }) {
-  if (customer.isAnonymous) {
+  if (customer.mode === "anonymous") {
     return (
       <Anonymous onClear={onClear} />
     )
@@ -136,30 +141,25 @@ function Actual({ customer, onClear }: { customer: CustomerType; onClear: () => 
     </div>
   )
 }
-function Content({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
+function Content({ form }: { form: useSaleCustomerFormReturnType }) {
   return (
     <Tabs defaultValue="create" className="w-full">
       <TabsList className="flex w-full justify-between">
         <TabsTrigger value="create" className="flex-1"><UserPlus className="mr-1.5 h-3.5 w-3.5" /> New Customer</TabsTrigger>
         <TabsTrigger value="search" className="flex-1"><Search className="mr-1.5 h-3.5 w-3.5" /> Find Customer</TabsTrigger>
       </TabsList>
-      <TabsContent value="create" className="pt-2"><Create onSelect={onSelect} /></TabsContent>
-      <TabsContent value="search" className="pt-2"><Find onSelect={onSelect} /></TabsContent>
+      <TabsContent value="create" className="pt-2"><Create form={form} /></TabsContent>
+      <TabsContent value="search" className="pt-2"><Find onSelect={form.set} /></TabsContent>
+      {/* <TabsContent value="search" className="pt-2"><Find /></TabsContent> */}
     </Tabs>
   )
 }
 
-function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
-  const [formData, setFormData] = useState({ name: "", email: "", company: "", phone: "", ice: "", isNew: true })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!formData.name || !formData.email) return
-    onSelect({ id: Date.now().toString(), ...formData })
-  }
+function Create({ form }: { form: useSaleCustomerFormReturnType }) {
+  const customer = form.value;
 
   return (
-    <form onSubmit={handleSubmit}>
+    <div>
       <Col>
         <Field>
           <Label className="text-xs font-semibold text-muted-foreground uppercase">Full Name</Label>
@@ -167,8 +167,8 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               required
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              value={customer.name}
+              onChange={(e) => form.set({ name: e.target.value })}
               className="pl-9 h-9 text-sm bg-muted/20"
               placeholder="e.g John Doe"
             />
@@ -181,8 +181,8 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
             <Input
               required
               type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              value={customer.email}
+              onChange={(e) => form.set({ email: e.target.value })}
               className="pl-9 h-9 text-sm bg-muted/20"
               placeholder="e.g john@example.com"
             />
@@ -200,8 +200,8 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
           <div className="relative">
             <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              value={formData.company}
-              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+              value={customer.company}
+              onChange={(e) => form.set({ company: e.target.value })}
               className="pl-9 h-9 text-sm bg-muted/20"
               placeholder="Acme Inc"
             />
@@ -214,8 +214,8 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                value={customer.phone}
+                onChange={(e) => form.set({ phone: e.target.value })}
                 className="pl-9 h-9 text-sm bg-muted/20"
                 placeholder="+(212)6 555-12347"
               />
@@ -226,8 +226,8 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
             <div className="relative">
               <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                value={formData.ice}
-                onChange={(e) => setFormData({ ...formData, ice: e.target.value })}
+                value={customer.ice}
+                onChange={(e) => form.set({ ice: e.target.value })}
                 className="pl-9 h-9 text-sm bg-muted/20"
                 placeholder="00000000"
               />
@@ -237,60 +237,100 @@ function Create({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
       </Col>
 
       <div className="flex flex-col w-full gap-2 pt-4 pb-2">
-        <Button type="submit" variant="default" className="w-full">
+        <Button
+          onClick={() => form.set({ mode: "new" })}
+          variant="default" className="w-full">
           <Plus className="mr-1.5 h-4 w-4" /> Add & Select Customer
         </Button>
         <Button
           type="button"
           variant="ghost"
           className="w-full text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => onSelect({ name: "Anonymous", email: "N/A", isAnonymous: true })}
+          onClick={() => form.set({ name: "Anonymous", email: "N/A", mode: "anonymous" })}
         >
           Continue as Walk-in / Anonymous
         </Button>
       </div>
-    </form>
+    </div>
   )
 }
 
-function Find({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
-  const [searchQuery, setSearchQuery] = useState("")
-
-  const filteredCustomers = MOCK_CUSTOMERS.filter((c) =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.company?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.phone?.includes(searchQuery)
-  )
+function Find({ onSelect }: { onSelect: useSaleCustomerFormReturnType["set"] }) {
+  const list = useList<CustomerType>({
+    resource: "customers",
+    mode: "infinite",
+    limit: 4,
+  });
+  const items = list.data;
+  const pagination = list.pagination;
+  const meta = list.meta;
+  const observerTarget = useInfiniteScroll({
+    loading: list.loading || false,
+    hasMore: meta.hasMore || false,
+    onLoadMore: pagination.next
+  })
 
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-        <Input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9 h-9 text-sm bg-muted/20"
-          placeholder="Search by name, email, company, or phone..."
-        />
-      </div>
+      <List list={list}>
+        <List.Toolbar>
+          <List.Search resource="products">
+            {
+              ({ search, setSearch }) => (
 
-      <div className="max-h-[260px] overflow-y-auto space-y-1.5 pr-1">
-        {filteredCustomers.length === 0 ? (
-          <NoCustomers />
-        ) : (
-          filteredCustomers.map((customer) => (
-            <Item onSelect={onSelect} customer={customer} />
-          ))
-        )}
-      </div>
+                <Row className="w-full items-center px-4">
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search products ..."
+                  />
+                  <Button variant="outline" size="sm">
+                    <ListFilter />
+                  </Button>
+                </Row>
+              )
+            }
+          </List.Search>
+        </List.Toolbar>
+        <List.Grid className="flex-1  overflow-hidden">
+          <div className="h-60 overflow-hidden py-2">
+            <ScrollArea className="h-full">
+              <div className="flex  flex-col gap-2 px-4">
+                {
+                  list.error ? (<Error />) : (
+                    list.loading && items.length === 0 ? (<Loading />) : (
+                      items.length > 0 ? (
+                        items.map((item) => (
+                          <Item
+                            key={item.id}
+                            onSelect={onSelect}
+                            customer={item}
+                          />
+                        ))
+                      ) : (
+                        <NoCustomers />
+                      )
+                    )
+                  )
+                }
+                <InfiniteLoader
+                  ref={observerTarget}
+                  loading={list.loading}
+                  hasMore={meta.hasMore}
+                />
+              </div>
+              <ScrollBar />
+            </ScrollArea>
+          </div>
+        </List.Grid>
+      </List>
 
       <div className="pt-2">
         <Button
           type="button"
           variant="outline"
           className="w-full text-xs"
-          onClick={() => onSelect({ name: "Anonymous", email: "N/A", isAnonymous: true })}
+          onClick={() => onSelect({ name: "Anonymous", email: "N/A", mode: "anonymous" })}
         >
           Skip &amp; Continue as Walk-in / Anonymous
         </Button>
@@ -298,6 +338,8 @@ function Find({ onSelect }: { onSelect: (customer: CustomerType) => void }) {
     </div>
   )
 }
+
+
 
 function Item({
   onSelect,
@@ -309,7 +351,7 @@ function Item({
   return (
     <div
       key={customer.id}
-      onClick={() => onSelect(customer)}
+      onClick={() => onSelect({ ...customer, mode: "existing" })}
       className="group flex items-center justify-between rounded-lg border border-border/60 bg-card p-2.5 transition-all hover:border-primary/50 hover:bg-muted/30 cursor-pointer"
     >
       <div className="space-y-0.5">
@@ -339,3 +381,74 @@ function NoCustomers() {
     </div>
   )
 }
+
+
+function Loading() {
+  return (
+
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <p className="mt-3 text-sm text-muted-foreground">
+        Searching customers...
+      </p>
+    </div>
+  )
+}
+
+
+
+function Error() {
+  const { t } = useTranslation();
+  return (
+    <div className="w-full overflow-hidden rounded-xl border border-border shadow-sm h-full ">
+      <Empty className="py-16 h-full">
+        <EmptyHeader>
+          <EmptyMedia className="h-20 w-20 rounded-full bg-background border-red-500 border-2  inset-3 ">
+            <FileExclamationPoint className="h-10 w-10 text-red-500" />
+          </EmptyMedia>
+
+          <EmptyTitle>{t("list.error.title")}</EmptyTitle>
+
+          <EmptyDescription className="max-w-sm text-center">
+            {t("list.error.description")}
+          </EmptyDescription>
+        </EmptyHeader>
+
+        <EmptyContent className="flex-row justify-center gap-2" >
+          <Button>
+            {t("list.error.retry")}
+          </Button>
+        </EmptyContent>
+      </Empty>
+    </div>
+  )
+}
+
+
+const InfiniteLoader = forwardRef<
+  HTMLDivElement,
+  {
+    loading: boolean;
+    hasMore: boolean;
+  }
+>(
+  ({ loading, hasMore }, ref) => {
+    return (
+      <div ref={ref} className="py-4 flex justify-center w-full">
+        {loading ? (
+          <div className="flex items-center gap-2 text-muted-foreground animate-pulse">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="text-xs">Loading more products...</span>
+          </div>
+        ) : hasMore ? (
+          <div className="h-4" />
+        ) : (
+          <span className="text-xs text-muted-foreground opacity-50">
+            No more products to show
+          </span>
+        )}
+      </div>
+    )
+  }
+);
+

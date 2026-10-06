@@ -67,11 +67,11 @@ router.get("/", async (req, res, next) => {
 
     let products: Product[];
     if (query.search) {
-      const matches = await database.product.findMany({ where, orderBy, include: { units: true } });
+      const matches = await database.product.findMany({ where, orderBy, include: { units: true, collection: true } });
       matches.sort((a, b) => rank(a.name, query.search!) - rank(b.name, query.search!));
       products = matches.slice(skip, skip + take);
     } else {
-      products = await database.product.findMany({ where, orderBy, take, skip, include: { units: true } });
+      products = await database.product.findMany({ where, orderBy, take, skip, include: { units: true, collection: true } });
     }
 
     res.json({

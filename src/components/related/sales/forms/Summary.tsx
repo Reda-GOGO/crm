@@ -14,6 +14,7 @@ export function Summary({ form }: { form: useSaleFormReturnType }) {
   const totalProfit = form.lines.totalProfit;
   const items = form.lines.items
 
+
   return (
     <Card>
       <CardHeader>
