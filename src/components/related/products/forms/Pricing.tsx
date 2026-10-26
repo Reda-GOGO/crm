@@ -163,11 +163,10 @@ function VariantForm({
                     {t("products.pricing.variant.contains")}
                   </span>
                   <Input
-                    value={unit.defaultValue}
+                    value={unit.quantityInBase}
                     onChange={
                       (e) => onChange({
                         quantityInBase: parseFloat(e.target.value) ?? 0,
-                        defaultValue: parseFloat(e.target.value) ?? 0,
                       })
                     }
                     type="number"

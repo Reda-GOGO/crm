@@ -13,7 +13,7 @@ export function Heading({
   const navigate = useNavigate();
 
   return (
-    <div className=" top-0 z-10 -mx-6 mb-6 flex items-center justify-between border-b bg-background/95 px-6 py-4 backdrop-blur">
+    <div className=" top-0 z-10 -mx-6 mb-6 flex items-center justify-between border-b bg-background/95 px-6 py-2 backdrop-blur">
       <div>
         <h1 className="font-serif text-2xl font-medium tracking-tight">
           {mode === "create" ? "New Purchase" : "Edit Purchase"}

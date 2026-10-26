@@ -93,8 +93,9 @@ function Content({ list }: { list: useListReturnType<Product> }) {
             }
           </List.Search>
         </List.Toolbar>
-        <List.Grid className="flex-1  overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-hidden  gap-2 py-2">
+        <List.Grid className="flex-1  overflow-hidden gap-0">
+          <ListHeading />
+          <div className="flex-1 min-h-0 overflow-hidden  gap-2 py-0">
             <ScrollArea className="h-full">
               <div className="flex flex-col gap-2 px-4">
                 {items.map((item) => (
@@ -116,6 +117,36 @@ function Content({ list }: { list: useListReturnType<Product> }) {
 }
 
 
+function ListHeading() {
+  return (
+    <div className="grid grid-cols-12 w-full px-5 h-6">
+      <div className="col-span-1" />
+
+
+      <div className="col-span-3">
+        <span className="text-muted-foreground capitalize">name</span>
+      </div>
+
+      <div className="col-span-2">
+        <span className="text-muted-foreground capitalize">price</span>
+      </div>
+
+      <div className="col-span-2">
+        <span className="text-muted-foreground capitalize">unit</span>
+      </div>
+
+
+      <div className="col-span-2">
+        <span className="text-muted-foreground capitalize">quantity</span>
+      </div>
+
+
+      <div className="col-span-2">
+        <span className="text-muted-foreground capitalize">total</span>
+      </div>
+    </div>
+  )
+}
 
 
 const InfiniteLoader = forwardRef<

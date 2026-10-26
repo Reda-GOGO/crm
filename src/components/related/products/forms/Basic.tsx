@@ -43,7 +43,7 @@ export function Basic({ form }: { form: useProductFormReturnType }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div
-          className="relative aspect-square w-full overflow-hidden rounded-lg border border-dashed bg-muted/20 transition-colors hover:bg-muted/30">
+          className="relative aspect-square w-50 h-50  overflow-hidden rounded-lg border border-dashed bg-muted/20 transition-colors hover:bg-muted/30">
           <ImageCard
             reset={form.resetImage}
             image={form.product.image}

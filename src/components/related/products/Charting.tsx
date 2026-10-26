@@ -1,8 +1,9 @@
 import {
-  Area,
-  AreaChart,
   CartesianGrid,
-  XAxis
+  Line,
+  LineChart,
+  XAxis,
+  YAxis
 } from "recharts";
 import {
   Card,
@@ -10,12 +11,9 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -23,28 +21,25 @@ import {
 import { TrendingUp } from "lucide-react";
 
 const chartData = [
-  { month: "January", units: 186, revenue: 3200 },
-  { month: "February", units: 305, revenue: 5100 },
-  { month: "March", units: 237, revenue: 4300 },
-  { month: "April", units: 273, revenue: 4700 },
-  { month: "May", units: 309, revenue: 5600 },
-  { month: "June", units: 314, revenue: 5900 },
-];
+  { month: "January", desktop: 186 },
+  { month: "February", desktop: 305 },
+  { month: "March", desktop: 237 },
+  { month: "April", desktop: 73 },
+  { month: "May", desktop: 209 },
+  { month: "June", desktop: 214 },
+]
 
 const chartConfig = {
-  revenue: {
-    label: "Revenue",
-    color: "var(--chart-1)",
+  desktop: {
+    label: "Desktop",
+    color: "var(--blue-3)",
   },
-  units: {
-    label: "Units sold",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
+} satisfies ChartConfig
+
 
 export function Charting({ product }: { product: { name: string } }) {
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader className="pb-0">
         <div className="flex items-center gap-2">
           <TrendingUp className="h-3.5 w-3.5 text-primary" />
@@ -55,9 +50,16 @@ export function Charting({ product }: { product: { name: string } }) {
         <CardDescription>{product.name} — last 6 months</CardDescription>
       </CardHeader>
       <CardContent className="pt-4 ">
-        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-          <AreaChart accessibilityLayer data={chartData} margin={{ left: 12, right: 12 }}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <ChartContainer config={chartConfig} className="h-[240px] w-full">
+          <LineChart
+            accessibilityLayer
+            data={chartData}
+            margin={{
+              left: 12,
+              right: 12,
+            }}
+          >
+            <CartesianGrid vertical={false} />
             <XAxis
               dataKey="month"
               tickLine={false}
@@ -65,32 +67,26 @@ export function Charting({ product }: { product: { name: string } }) {
               tickMargin={8}
               tickFormatter={(value) => value.slice(0, 3)}
             />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-            <Area
-              dataKey="revenue"
-              type="natural"
-              fill="var(--color-revenue)"
-              fillOpacity={0.35}
-              stroke="var(--color-revenue)"
-              stackId="a"
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tickFormatter={(value) => value.toLocaleString()}
             />
-            <Area
-              dataKey="units"
-              type="natural"
-              fill="var(--color-units)"
-              fillOpacity={0.35}
-              stroke="var(--color-units)"
-              stackId="a"
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel />}
             />
-            <ChartLegend content={<ChartLegendContent />} />
-          </AreaChart>
+            <Line
+              dataKey="desktop"
+              type="natural"
+              stroke="var(--color-desktop)"
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter>
-        <div className="flex w-full items-center gap-2 text-xs text-muted-foreground">
-          Trending up by 5.2% this month
-        </div>
-      </CardFooter>
     </Card>
   );
 }

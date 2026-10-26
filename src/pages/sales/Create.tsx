@@ -22,11 +22,10 @@ function Content({ form }: { form: useSaleFormReturnType }) {
       <div className="col-span-12 lg:col-span-8 flex flex-col gap-4">
         <Forms.Items form={form} />
         <Forms.Summary form={form} />
-        <Forms.Activity />
       </div>
       <div className="col-span-12 flex flex-col gap-6 lg:col-span-4">
         <Forms.Customer form={form} />
-        <Forms.OrderConfig />
+        {/* <Forms.OrderConfig /> */}
         <Forms.Payment />
       </div>
     </div>

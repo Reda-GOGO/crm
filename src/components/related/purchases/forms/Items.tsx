@@ -7,8 +7,11 @@ import { Package, PackageMinus, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription, DialogHeader } from "@/components/ui/dialog";
 import { useBoolean } from "@/hooks/useBoolean";
 import { Browser } from "./Browser";
-import { useList } from "@/hooks/useList";
+import { useList, type useListReturnType } from "@/hooks/useList";
 import type { Product } from "@/types";
+import { Item } from "./Item";
+import Col from "@/components/shared/Col";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 
 
@@ -48,7 +51,7 @@ export function Items() {
             <PreviousSales />
           </Row>
         </Row>
-        <SaleItems />
+        <SaleItems list={list} />
       </CardContent>
     </Card>
   )
@@ -78,8 +81,10 @@ function PreviousSales() {
 
 
 
-function SaleItems() {
-  return (
+function SaleItems({ list }: { list: useListReturnType<Product> }) {
+  const selection = list.draftSelection;
+  const selectedItems = selection.selectedArray;
+  if (selectedItems.length === 0) return (
     <div className="w-full">
       <div className="flex w-full">
         <span className="text-sm uppercase text-muted-foreground">
@@ -90,6 +95,32 @@ function SaleItems() {
     </div>
 
   )
+
+  if (selectedItems.length > 0) {
+    return (
+      <div className="w-full">
+        <div className="flex w-full">
+          <span className="text-sm uppercase text-muted-foreground">
+            {selectedItems.length} Selected Items
+          </span>
+        </div>
+        <Col className="py-1 h-110">
+          <ScrollArea className="h-full px-0">
+            <Col>
+              {selectedItems.map(item => (
+                <Item key={item.id}
+                  isAdded={selection.isSelected(item.id)}
+                  toggle={() => selection.toggle(item)}
+                  product={item} />
+              ))}
+            </Col>
+            <ScrollBar />
+          </ScrollArea>
+        </Col>
+      </div>
+
+    )
+  }
 }
 
 

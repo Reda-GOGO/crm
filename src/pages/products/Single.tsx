@@ -18,11 +18,13 @@ import Row from "@/components/shared/Row";
 import { Button } from "@/components/ui/button";
 
 import {
-  Overview,
   Charting,
   Identity,
 } from "@/components/related/products";
 import { useTranslation } from "react-i18next";
+import { Units } from "@/components/related/products/Units";
+import { Stocking } from "@/components/related/products/Stocking";
+import { Pricing } from "@/components/related/products/Pricing";
 
 
 export default function Single() {
@@ -37,23 +39,25 @@ export default function Single() {
   if (data) return <Back><Content product={data} /></Back>
 
 }
-
 function Content({ product }: { product: Product }) {
   return (
     <div className="mx-auto w-full max-w-7xl ">
       <Action />
-      <div className="grid grid-cols-12 gap-6 pb-10">
-        <div className="col-span-12 lg:col-span-5  ">
-          <Identity product={product} />
-        </div>
-        <div className="col-span-12 flex flex-col gap-6 lg:col-span-7">
-          <Overview product={product} />
+      <div className="w-full flex flex-col gap-3">
+        <Identity product={product} />
+        <div className="flex w-full gap-2 max-sm:flex-col">
+          <Units product={product} />
           <Charting product={product} />
+        </div>
+        <div className="flex w-full gap-2 max-sm:flex-col">
+          <Pricing product={product} />
+          <Stocking product={product} />
         </div>
       </div>
     </div>
-  );
+  )
 }
+
 
 function Action() {
   const navigate = useNavigate();

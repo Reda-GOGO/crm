@@ -5,144 +5,107 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
-  Boxes,
-  Calendar,
-  CalendarSync,
-  FolderOpen,
   Hash,
-  Layers
 } from "lucide-react";
 import { formatNumber } from "@/lib/utils";
-import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "react-i18next";
 import { stockStatus } from "./stockStatus";
+import Row from "@/components/shared/Row";
+import Col from "@/components/shared/Col";
+import { Price } from "@/components/shared/Price";
 
 
 export function Identity({ product }: { product: Product }) {
-  const base = product.units.find((unit) => unit.isBase);
   const namespace = "products.single."
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const status = stockStatus(product.availableQty!, t, namespace);
 
   return (
     <Card className="overflow-hidden h-full ">
-      <div className="p-4">
-        <div className="relative aspect-square w-full overflow-hidden border-b bg-muted/30 rounded-lg">
-          <ImageCard image={product.image} />
-        </div>
-      </div>
-      <CardContent className="space-y-5 pt-6">
+      <CardContent className="space-y-5">
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            {product.archived && (
-              <Badge variant="outline" className="border-zinc-300 text-zinc-500">
-                {t(namespace + "product.archived")}
-              </Badge>
-            )}
-            {status.render()}
-          </div>
-          <h1 className="font-serif text-3xl font-medium leading-tight tracking-tight text-foreground">
-            {product.name}
-          </h1>
-          <p className="flex items-center gap-1 font-mono text-sm text-muted-foreground">
-            <Hash className="h-3.5 w-3.5" />
-            {product.handle}
-          </p>
+          <Row className="gap-4 w-full">
+            <div className="relative aspect-square w-35 h-35 overflow-hidden border-b bg-muted/30 rounded-lg">
+              <ImageCard image={product.image} />
+            </div>
+
+            <Col className="w-full">
+              <Row className="items-center gap-2">
+                <h1 className="text-2xl font-medium leading-tight tracking-tight text-foreground">
+                  {product.name}
+                </h1>
+                {product.archived && (
+                  <Badge variant="outline" className="border-zinc-300 text-zinc-500">
+                    {t(namespace + "product.archived")}
+                  </Badge>
+                )}
+                {status.render()}
+              </Row>
+              <p className="flex items-center gap-1 font-mono text-sm text-muted-foreground">
+                <Hash className="h-3.5 w-3.5" />
+                {product.handle}
+              </p>
+
+              <Informations product={product} />
+            </Col>
+          </Row>
         </div>
-
-        {product.description ? (
-          <Textarea
-            disabled
-            value={product.description}
-            className="text-sm leading-relaxed text-muted-foreground" />
-        ) : (
-          <p className="text-sm italic text-muted-foreground/50">
-            {t(namespace + "product.noDescription")}
-          </p>
-        )}
-
-        <div>
-          <span className="text-sm uppercase tracking-wider text-muted-foreground ">
-            {t(namespace + "product.about")}
-          </span>
-        </div>
-        <Separator />
-
-        <dl className="space-y-3 text-sm">
-          <div className="flex items-center justify-between">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <FolderOpen className="h-4 w-4" />
-              {t(namespace + "product.collection")}
-            </dt>
-            <dd className="font-medium">
-              {product.Collection ? product.Collection.name : "—"}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <Boxes className="h-4 w-4" />
-              {t(namespace + "product.available")}
-            </dt>
-            <dd className="font-mono font-medium tabular-nums">
-              {formatNumber(product.availableQty!)}{" "}
-              {base?.name ?? t(namespace + "product.units")}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <Layers className="h-4 w-4" />
-              {t(namespace + "product.variants")}
-            </dt>
-            <dd className="font-mono text-muted-foreground">
-              {
-                <span className="text-xs text-muted-foreground">
-                  {t(namespace + "product.variantCount", { count: product.units.length })}
-                </span>
-              }
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <Calendar className="h-4 w-4" />
-              {t(namespace + "product.createdAt")}
-            </dt>
-            <dd className="font-mono text-muted-foreground">
-              {new Date(product.createdAt!).toLocaleDateString(i18n.language, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
-            </dd>
-          </div>
-
-
-          <div className="flex items-center justify-between">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <CalendarSync className="h-4 w-4" />
-              {t(namespace + "product.lastUpdated")}
-            </dt>
-            <dd className="font-mono text-muted-foreground">
-              {new Date(product.createdAt!).toLocaleDateString(i18n.language, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-                hour: "numeric",
-                minute: "numeric",
-                second: "numeric",
-              })}
-            </dd>
-          </div>
-        </dl>
       </CardContent>
     </Card>
   );
 }
 
+function Informations({ product }: { product: Product }) {
+  const namespace = "products.single."
+  const { t } = useTranslation()
+  const base = product.units?.find((unit) => unit.isBase);
+  const profit = product.price - product.cost;
+  const profitPercent = profit / product.cost * 100;
 
+  return (
+    <Row>
+      <Box label="stock">
+        {formatNumber(product.availableQty!)} {base?.name ?? t(namespace + "product.units")}
+      </Box>
 
+      <Box label="price">
+        <Price value={formatNumber(product.price)} />
+      </Box>
 
+      <Box label="profit">
+        {formatNumber(profit)} <span className="text-emerald-500">{profit > 0 ? "+" : ""}{profitPercent.toFixed(2)}%</span>
+      </Box>
+
+      <Box label="sold, 30 days">
+        <div className="flex gap-2">
+          {
+            formatNumber(product.availableQty!)
+          }
+          <span className="text-red-500">
+            -19.45%
+          </span>
+        </div>
+      </Box>
+
+      <Box label="collection">
+        {product.collection ? product.collection.name : "—"}
+      </Box>
+
+    </Row>
+  )
+}
+
+function Box({ label, children }: {
+  label: string,
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col rounded-lg p-2 w-full border">
+      <div className="text-sm font-medium text-muted-foreground capitalize">{label}</div>
+      <div className="text-xl  text-foreground">{children}</div>
+    </div>
+  )
+}
 
 

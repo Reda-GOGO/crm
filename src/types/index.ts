@@ -16,6 +16,7 @@ export type Sale = SaleDB
 export type SaleItem = SaleItemDB
 export type Product = ProductDB & {
   units?: Unit[]
+  collection?: Collection
 }
 export type Unit = UnitDB
 export type Collection = CollectionDB
