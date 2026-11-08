@@ -24,6 +24,8 @@ dist-server
 *.sln
 *.sw?
 *.txt
+.env 
+.env.server
 
 /src/generated/prisma
 

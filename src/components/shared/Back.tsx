@@ -14,7 +14,6 @@ export default function Back({
   const navigate = useNavigate();
 
   const click = () => {
-    console.log("cb value : ", cb)
     cb ? cb() : navigate(-1)
   }
   return (

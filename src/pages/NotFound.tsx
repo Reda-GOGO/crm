@@ -15,7 +15,7 @@ export default function NotFound() {
         <div className="flex-1 flex h-full flex-col items-center justify-center px-6 text-center">
           <div className="relative select-none mb-10">
             <span
-              className="block font-bold leading-none tracking-tighter text-foreground/[0.04]"
+              className="block font-bold leading-none tracking-tighter text-foreground/4"
               style={{ fontSize: "clamp(140px, 26vw, 240px)" }}
             >
               404

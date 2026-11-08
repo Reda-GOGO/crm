@@ -10,8 +10,8 @@ import { Browser } from "./Browser";
 import { useList, type useListReturnType } from "@/hooks/useList";
 import type { Product } from "@/types";
 import { Item } from "./Item";
-import Col from "@/components/shared/Col";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { TableRow, TableBody, TableHead, TableHeader } from "@/components/ui/table";
 
 
 
@@ -20,7 +20,7 @@ export function Items() {
   const list = useList<Product>({
     resource: "products",
     mode: "infinite",
-    limit: 10,
+    limit: 20,
   });
   return (
     <Card className="overflow-hidden">
@@ -84,6 +84,18 @@ function PreviousSales() {
 function SaleItems({ list }: { list: useListReturnType<Product> }) {
   const selection = list.draftSelection;
   const selectedItems = selection.selectedArray;
+
+
+  const columns = [
+    { label: "", className: "w-14" },
+    { label: "Name", className: "w-40" },
+    { label: "Price", className: "w-40 " },
+    { label: "Unit", className: "w-28" },
+    { label: "Quantity", className: "w-48 text-center" },
+    { label: "Total", className: "w-44 text-right" },
+    { label: "", className: "w-14" },
+  ];
+
   if (selectedItems.length === 0) return (
     <div className="w-full">
       <div className="flex w-full">
@@ -104,24 +116,38 @@ function SaleItems({ list }: { list: useListReturnType<Product> }) {
             {selectedItems.length} Selected Items
           </span>
         </div>
-        <Col className="py-1 h-110">
-          <ScrollArea className="h-full px-0">
-            <Col>
-              {selectedItems.map(item => (
-                <Item key={item.id}
-                  isAdded={selection.isSelected(item.id)}
-                  toggle={() => selection.toggle(item)}
-                  product={item} />
-              ))}
-            </Col>
-            <ScrollBar />
+        <div className="@container flex flex-col gap-1 py-1 h-110">
+          <ScrollArea className="[&>[data-radix-scroll-area-viewport]>div]:!block h-full px-0">
+            <table className=" w-full caption-bottom text-sm ">
+              <TableHeader className="sticky top-0 z-10  bg-muted ">
+                <TableRow>
+                  {columns.map((column, index) => (
+                    <TableHead key={index} className={column.className}>
+                      {column.label}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody className="">
+                {selectedItems.map(item => (
+                  <Item key={item.id}
+                    isAdded={selection.isSelected(item.id)}
+                    toggle={() => selection.toggle(item)}
+                    product={item} />
+                ))}
+              </TableBody>
+            </table>
+            <ScrollBar orientation="vertical" />
+            <ScrollBar orientation="horizontal" />
+
           </ScrollArea>
-        </Col>
+        </div>
       </div>
 
     )
   }
 }
+
 
 
 function NoItems() {

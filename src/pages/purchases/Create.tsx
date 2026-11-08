@@ -5,7 +5,7 @@ import Back from "@/components/shared/Back";
 export default function Create() {
   return (
     <Back>
-      <div className="mx-auto w-full max-w-7xl py-0">
+      <div className="mx-auto w-full max-w-[1380px] py-0">
         <Heading mode="create" />
         <Content />
       </div>

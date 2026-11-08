@@ -11,6 +11,8 @@ import { forwardRef } from "react";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Item } from "./Item";
+import { TableRow, TableBody, TableCell, TableHead, TableHeader } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 
 type useBooleanType = {
@@ -35,7 +37,7 @@ export function Browser({
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="flex flex-col w-full sm:max-w-4xl h-[90vh] p-0 gap-0 overflow-hidden"
+        className="flex flex-col w-full sm:max-w-5xl h-[90vh] p-0 gap-0 overflow-hidden"
       >
         <DialogHeader className="px-6 pt-6 pb-4 shrink-0">
           <DialogTitle>Products</DialogTitle>
@@ -54,7 +56,15 @@ export function Browser({
     </Dialog>
   )
 }
-
+const columns = [
+  { label: "", className: "w-14" },
+  { label: "Name", className: "w-40" },
+  { label: "Price", className: "w-40 " },
+  { label: "Unit", className: "w-28" },
+  { label: "Quantity", className: "w-48 text-center" },
+  { label: "Total", className: "w-44 text-right" },
+  { label: "", className: "w-14" },
+];
 
 function Content({ list }: { list: useListReturnType<Product> }) {
   const items = list.data;
@@ -65,88 +75,97 @@ function Content({ list }: { list: useListReturnType<Product> }) {
   const observerTarget = useInfiniteScroll({
     loading: list.loading || false,
     hasMore: meta.hasMore || false,
-    onLoadMore: pagination.next
-  })
+    onLoadMore: pagination.next,
+  });
+
   return (
-    <div className="flex flex-col flex-1 min-h-0  pb-0 gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 pb-0">
       <List list={list}>
         <List.Toolbar>
           <List.Search resource="products">
-            {
-              ({ search, setSearch }) => (
-
-                <Row className="w-full items-center px-4">
-                  <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search products ..."
-                  />
-                  <Badge className="flex p-2 h-8">
-                    <span className="text-sm">collection</span>
-                    <ChevronsUpDown className="ml-auto size-4" />
-                  </Badge>
-                  <Button variant="outline" size="sm">
-                    <ListFilter />
-                  </Button>
-                </Row>
-              )
-            }
+            {({ search, setSearch }) => (
+              <Row className="w-full items-center gap-2 px-4">
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search products ..."
+                  className="min-w-0 flex-1"
+                />
+                <Badge className="flex h-8 shrink-0 p-2">
+                  <span className="text-sm">collection</span>
+                  <ChevronsUpDown className="ml-auto size-4" />
+                </Badge>
+                <Button variant="outline" size="sm" className="shrink-0">
+                  <ListFilter />
+                </Button>
+              </Row>
+            )}
           </List.Search>
         </List.Toolbar>
-        <List.Grid className="flex-1  overflow-hidden gap-0">
-          <ListHeading />
-          <div className="flex-1 min-h-0 overflow-hidden  gap-2 py-0">
-            <ScrollArea className="h-full">
-              <div className="flex flex-col gap-2 px-4">
-                {items.map((item) => (
-                  <Item key={item.id}
-                    isAdded={selection.isSelected(item.id)}
-                    toggle={() => selection.toggle(item)}
-                    product={item} />
-                ))}
-                <InfiniteLoader ref={observerTarget} loading={list.loading} hasMore={meta.hasMore} />
-              </div>
-              <ScrollBar />
+
+        <List.Grid className="min-h-0 flex-1 gap-0 overflow-hidden">
+          {/* @container: the layout reacts to this box's width, not the screen's */}
+          <div className="@container mx-4 h-full min-h-0">
+            <ScrollArea
+              className={cn(
+                "h-full rounded-xl border",
+                // Radix wraps the content in a display:table div, which breaks
+                // sticky headers and width: 100%. Make it a normal block.
+                "[&>[data-radix-scroll-area-viewport]>div]:!block",
+              )}
+            >
+              <table className="block w-full caption-bottom text-sm ">
+                <TableHeader className="sticky top-0 z-10  bg-muted ">
+                  <TableRow>
+                    {columns.map((column, index) => (
+                      <TableHead key={index} className={column.className}>
+                        {column.label}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+
+                <TableBody className="block @4xl:table-row-group">
+                  {items.map((item) => (
+                    <Item
+                      key={item.id}
+                      isAdded={selection.isSelected(item.id)}
+                      toggle={() => selection.toggle(item)}
+                      product={item}
+                    />
+                  ))}
+
+                  {items.length === 0 && !list.loading && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length + 1}
+                        className="h-24 text-center text-muted-foreground"
+                      >
+                        No products found
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </table>
+
+              {/* Outside the table so the markup stays valid; still inside the scroll area */}
+              <InfiniteLoader
+                ref={observerTarget}
+                loading={list.loading}
+                hasMore={meta.hasMore}
+              />
+
+              <ScrollBar orientation="vertical" />
+              <ScrollBar orientation="horizontal" />
             </ScrollArea>
           </div>
         </List.Grid>
       </List>
-
     </div>
-  )
+  );
 }
 
 
-function ListHeading() {
-  return (
-    <div className="grid grid-cols-12 w-full px-5 h-6">
-      <div className="col-span-1" />
-
-
-      <div className="col-span-3">
-        <span className="text-muted-foreground capitalize">name</span>
-      </div>
-
-      <div className="col-span-2">
-        <span className="text-muted-foreground capitalize">price</span>
-      </div>
-
-      <div className="col-span-2">
-        <span className="text-muted-foreground capitalize">unit</span>
-      </div>
-
-
-      <div className="col-span-2">
-        <span className="text-muted-foreground capitalize">quantity</span>
-      </div>
-
-
-      <div className="col-span-2">
-        <span className="text-muted-foreground capitalize">total</span>
-      </div>
-    </div>
-  )
-}
 
 
 const InfiniteLoader = forwardRef<
@@ -175,3 +194,5 @@ const InfiniteLoader = forwardRef<
     )
   }
 );
+
+

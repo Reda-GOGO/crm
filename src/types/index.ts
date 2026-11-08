@@ -35,3 +35,15 @@ export type SaleItemFull = Prisma.SaleItemGetPayload<{
     Unit: true
   }
 }>
+
+export type PurchaseItemFull = Prisma.PurchaseItemGetPayload<{
+  include: {
+    product: true,
+    Unit: true
+  }
+}>
+
+
+export type PurchaseItemPartial = Partial<PurchaseItemFull> & {
+  totalAmountOverride?: number;
+}
