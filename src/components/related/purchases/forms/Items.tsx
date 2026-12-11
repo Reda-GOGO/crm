@@ -7,21 +7,15 @@ import { Package, PackageMinus, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription, DialogHeader } from "@/components/ui/dialog";
 import { useBoolean } from "@/hooks/useBoolean";
 import { Browser } from "./Browser";
-import { useList, type useListReturnType } from "@/hooks/useList";
-import type { Product } from "@/types";
 import { Item } from "./Item";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { TableRow, TableBody, TableHead, TableHeader } from "@/components/ui/table";
+import type { usePurchaseFormReturnType } from "@/hooks/forms/usePurchaseForm";
 
 
 
-export function Items() {
+export function Items({ form }: { form: usePurchaseFormReturnType }) {
   const open = useBoolean();
-  const list = useList<Product>({
-    resource: "products",
-    mode: "infinite",
-    limit: 20,
-  });
   return (
     <Card className="overflow-hidden">
       <CardHeader>
@@ -47,11 +41,11 @@ export function Items() {
             ></Input>
           </div>
           <Row>
-            <Browser open={open} list={list} />
+            <Browser open={open} form={form} />
             <PreviousSales />
           </Row>
         </Row>
-        <SaleItems list={list} />
+        <SaleItems form={form} />
       </CardContent>
     </Card>
   )
@@ -81,9 +75,12 @@ function PreviousSales() {
 
 
 
-function SaleItems({ list }: { list: useListReturnType<Product> }) {
-  const selection = list.draftSelection;
-  const selectedItems = selection.selectedArray;
+function SaleItems({
+  form
+}: {
+  form: usePurchaseFormReturnType
+}) {
+  const selectedItems = form.lines.lines;
 
 
   const columns = [
@@ -117,7 +114,7 @@ function SaleItems({ list }: { list: useListReturnType<Product> }) {
           </span>
         </div>
         <div className="@container flex flex-col gap-1 py-1 h-110">
-          <ScrollArea className="[&>[data-radix-scroll-area-viewport]>div]:!block h-full px-0">
+          <ScrollArea className=" [&>[data-radix-scroll-area-viewport]>div]:block! h-full px-0">
             <table className=" w-full caption-bottom text-sm ">
               <TableHeader className="sticky top-0 z-10  bg-muted ">
                 <TableRow>
@@ -130,10 +127,10 @@ function SaleItems({ list }: { list: useListReturnType<Product> }) {
               </TableHeader>
               <TableBody className="">
                 {selectedItems.map(item => (
-                  <Item key={item.id}
-                    isAdded={selection.isSelected(item.id)}
-                    toggle={() => selection.toggle(item)}
-                    product={item} />
+                  <Item key={item.productId}
+                    line={form.lines.actions.get(item.productId!)}
+                    actions={form.lines.actions}
+                    product={item.product!} />
                 ))}
               </TableBody>
             </table>

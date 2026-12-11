@@ -8,43 +8,27 @@ import { stockStatus } from "../../products";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/types";
+import type { Product, PurchaseItemPartial } from "@/types";
+import type { usePurchaseLineType } from "@/hooks/forms/usePurchaseLineForm";
 
-export type Line = { price: number; unit: string; quantity: number };
 
 // Accepts "1,5" and "1.5" and "1 250,00".
+
 const parse = (s: string) => {
   const n = Number(s.replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) ? n : NaN;
 };
 
-export function Item({
-  product,
-  isAdded,
-  toggle,
-  onLineChange,
-}: {
+type LineProps = {
+  line?: PurchaseItemPartial;
   product: Product;
-  isAdded: boolean;
-  toggle: () => void;
-  // Called on every committed edit. Use it to store the line in your sale / purchase
-  // form, because the values below live in this row only until you lift them.
-  onLineChange?: (line: Line) => void;
-}) {
+  actions: usePurchaseLineType['actions'];
+}
+
+export function Item({ line, product, actions }: LineProps) {
   const { t } = useTranslation();
   const status = stockStatus(product.availableQty!, t, "products.single.");
-
-  const [line, setLine] = useState<Line>({
-    price: product.price,
-    unit: product.unit,
-    quantity: 1,
-  });
-
-  const update = (patch: Partial<Line>) => {
-    const next = { ...line, ...patch };
-    setLine(next);
-    onLineChange?.(next);
-  };
+  const isAdded = !!line;
 
   return (
     <TableRow data-state={isAdded ? "selected" : undefined} className="group">
@@ -67,42 +51,45 @@ export function Item({
         <>
           <TableCell className="py-1.5  tabular-nums whitespace-nowrap">
             <EditableValue
-              value={line.price}
-              display={<Price value={formatNumber(line.price)} />}
+              value={line.cost!}
+              display={<Price value={formatNumber(line.cost!)} />}
               onCommit={(draft) => {
-                const n = parse(draft);
-                if (n >= 0) update({ price: n });
+                actions.patch(product.id, { cost: parse(draft) })
               }}
             />
           </TableCell>
 
           <TableCell className="py-1.5">
             <EditableValue
-              value={line.unit}
+              value={line.unit!}
               display={line.unit}
               inputMode="text"
               onCommit={(draft) => {
-                const u = draft.trim();
-                if (u) update({ unit: u });
+                actions.patch(product.id, { unit: draft })
               }}
             />
           </TableCell>
 
           <TableCell className="py-1.5">
             <Quantity
-              quantity={line.quantity}
-              setQuantity={(quantity) => update({ quantity })}
+              quantity={line.quantity!}
+              setQuantity={
+                (quantity) =>
+                  actions.patch(product.id, {
+                    quantity: quantity!,
+                    totalCost: quantity * line.cost!
+                  })
+              }
             />
           </TableCell>
 
           <TableCell className="py-1.5 text-right tabular-nums whitespace-nowrap">
             {/* Editing the total recomputes the unit price: total / quantity */}
             <EditableValue
-              value={line.price * line.quantity}
-              display={<Price value={formatNumber(line.price * line.quantity)} />}
+              value={line.totalCost!}
+              display={<Price value={formatNumber(line.totalCost!)} />}
               onCommit={(draft) => {
-                const n = parse(draft);
-                if (n >= 0 && line.quantity > 0) update({ price: n / line.quantity });
+                actions.patch(product.id, { totalCost: parse(draft) })
               }}
             />
           </TableCell>
@@ -111,9 +98,9 @@ export function Item({
         <>
           {/* Not added yet: show the catalog price and unit as context for choosing */}
           <TableCell className="py-1.5  tabular-nums whitespace-nowrap text-muted-foreground">
-            <Price value={formatNumber(product.price)} />
+            <Price value={formatNumber(product.cost!)} />
           </TableCell>
-          <TableCell className="py-1.5 text-muted-foreground">{product.unit}</TableCell>
+          <TableCell className="py-1.5 text-muted-foreground">{product.unit!}</TableCell>
           <TableCell colSpan={2} />
         </>
       )}
@@ -123,7 +110,7 @@ export function Item({
         <Button
           variant={isAdded ? "ghost" : "default"}
           size="icon"
-          onClick={toggle}
+          onClick={() => actions.toggle(product)}
           aria-label={isAdded ? "Remove product" : "Add product"}
           className={cn(
             "h-8 w-8 shrink-0 rounded-full",
@@ -162,8 +149,7 @@ function Quantity({
         value={quantity}
         onFocus={(e) => e.currentTarget.select()}
         onChange={(e) => {
-          const n = Math.floor(Number(e.target.value));
-          if (n >= 1) setQuantity(n);
+          setQuantity(Number(e.target.value))
         }}
         onWheel={(e) => e.currentTarget.blur()}
         className="h-7 w-24 px-1 text-center text-[13px]"
@@ -182,7 +168,7 @@ function Quantity({
   );
 }
 
-// Click a value to edit it. Enter or clicking away saves, Esc cancels.
+// Click a value to edit it. Enter or clicking away saves, `Esc` cancels.
 // No floating ✓ / ✗ buttons, so nothing overlaps the next row.
 export function EditableValue({
   value,

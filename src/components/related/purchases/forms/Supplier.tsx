@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, Hash, Info, Mail, MapPinned, Phone, PlusSquare, SearchIcon, UserPlus } from "lucide-react";
+import { Building2, Hash, Info, Mail, MapPinned, Phone, Plus, SearchIcon, UserPlus } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -120,8 +120,18 @@ function Create() {
 
 
 
-      <div className="flex w-full justify-center items-center gap-2 pt-6 pb-2">
-        <Button variant="default"><PlusSquare /> Add Supplier</Button>
+      <div className="flex flex-col w-full gap-2 pt-4 pb-2">
+        <Button
+          variant="default" className="w-full">
+          <Plus className="mr-1.5 h-4 w-4" /> Add &amp; Select Supplier
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full text-xs text-muted-foreground hover:text-foreground"
+        >
+          Continue as Walk-in / Anonymous
+        </Button>
       </div>
     </div>
   )

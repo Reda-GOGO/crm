@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { ChevronsUpDown, ListFilter, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from "@/components/ui/dialog";
 import Row from "@/components/shared/Row";
-import type { useListReturnType } from "@/hooks/useList";
-import type { Product } from "@/types";
+import { useList } from "@/hooks/useList";
+import type { Collection, Product } from "@/types";
 import { List } from "@/components/shared/listing/List";
 import { forwardRef } from "react";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -13,6 +13,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Item } from "./Item";
 import { TableRow, TableBody, TableCell, TableHead, TableHeader } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import type { usePurchaseFormReturnType } from "@/hooks/forms/usePurchaseForm";
 
 
 type useBooleanType = {
@@ -24,10 +25,10 @@ type useBooleanType = {
 
 export function Browser({
   open,
-  list,
+  form,
 }: {
   open: useBooleanType
-  list: useListReturnType<Product>
+  form: usePurchaseFormReturnType
 }) {
   return (
     <Dialog open={open.value} onOpenChange={open.toggle}>
@@ -44,7 +45,7 @@ export function Browser({
           <DialogDescription>Select products to add to the order.</DialogDescription>
         </DialogHeader>
 
-        <Content list={list} />
+        <Content form={form} />
 
         <DialogFooter className="mb-0 mx-0">
 
@@ -66,11 +67,19 @@ const columns = [
   { label: "", className: "w-14" },
 ];
 
-function Content({ list }: { list: useListReturnType<Product> }) {
+function Content({
+  form
+}: {
+  form: usePurchaseFormReturnType
+}) {
+  const list = useList<Product>({
+    resource: "products",
+    mode: "infinite",
+    limit: 20,
+  });
   const items = list.data;
   const pagination = list.pagination;
   const meta = list.meta;
-  const selection = list.draftSelection;
 
   const observerTarget = useInfiniteScroll({
     loading: list.loading || false,
@@ -92,7 +101,7 @@ function Content({ list }: { list: useListReturnType<Product> }) {
                   className="min-w-0 flex-1"
                 />
                 <Badge className="flex h-8 shrink-0 p-2">
-                  <span className="text-sm">collection</span>
+                  <span className="text-sm">All Collections</span>
                   <ChevronsUpDown className="ml-auto size-4" />
                 </Badge>
                 <Button variant="outline" size="sm" className="shrink-0">
@@ -101,6 +110,7 @@ function Content({ list }: { list: useListReturnType<Product> }) {
               </Row>
             )}
           </List.Search>
+          <Filtering />
         </List.Toolbar>
 
         <List.Grid className="min-h-0 flex-1 gap-0 overflow-hidden">
@@ -111,11 +121,11 @@ function Content({ list }: { list: useListReturnType<Product> }) {
                 "h-full rounded-xl border",
                 // Radix wraps the content in a display:table div, which breaks
                 // sticky headers and width: 100%. Make it a normal block.
-                "[&>[data-radix-scroll-area-viewport]>div]:!block",
+                "[&>[data-radix-scroll-area-viewport]>div]:block!",
               )}
             >
               <table className="block w-full caption-bottom text-sm ">
-                <TableHeader className="sticky top-0 z-10  bg-muted ">
+                <TableHeader className=" sticky top-0 z-10  bg-muted ">
                   <TableRow>
                     {columns.map((column, index) => (
                       <TableHead key={index} className={column.className}>
@@ -129,8 +139,8 @@ function Content({ list }: { list: useListReturnType<Product> }) {
                   {items.map((item) => (
                     <Item
                       key={item.id}
-                      isAdded={selection.isSelected(item.id)}
-                      toggle={() => selection.toggle(item)}
+                      line={form.lines.actions.get(item.id)}
+                      actions={form.lines.actions}
                       product={item}
                     />
                   ))}
@@ -165,6 +175,35 @@ function Content({ list }: { list: useListReturnType<Product> }) {
   );
 }
 
+type CollectionDTO = Collection & { _count: { products: number } }
+
+function Filtering() {
+  const list = useList<CollectionDTO>({
+    resource: "collections",
+    mode: "page",
+    limit: 50,
+  })
+
+  const collections = list.data;
+  return (
+    <div className="flex-1 flex-wrap px-4 py-2">
+
+      {collections.map((collection) => (
+        <Button
+          key={collection.handle}
+          className={cn("bg-gray-100 text-xs h-7 text-gray-800 px-4 py-1 rounded-full hover:bg-gray-200  transition-all duration-200",
+            false ? "outline-none ring-2 ring-green-400" : ""
+          )}
+        >
+          <span>{collection.name}</span>
+          <span className="ml-2 rounded-full bg-background text-primary text-xs p-1 w-5 h-5 flex items-center justify-center font-semibold">
+            {collection._count?.products}
+          </span>
+        </Button>
+      ))}
+    </div>
+  )
+}
 
 
 

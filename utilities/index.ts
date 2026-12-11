@@ -9,7 +9,7 @@ export type query = {
 
   filtering?: {
     key: string;
-    value: string | boolean;
+    value: string | number | boolean;
   };
 
   sorting?: {
@@ -48,7 +48,11 @@ export function parse(query: query): query {
           ? true
           : query.filtering.value === "false"
             ? false
-            : query.filtering.value,
+            : typeof query.filtering.value === "string" &&
+              query.filtering.value.trim() !== "" &&
+              Number.isFinite(Number(query.filtering.value))
+              ? Number(query.filtering.value)
+              : query.filtering.value,
     };
   }
 
