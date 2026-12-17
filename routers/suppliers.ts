@@ -9,19 +9,45 @@ const router = express.Router({
 
 router.get("/", async (req, res, next) => {
   try {
-    const suppliers = await database.supplier.findMany();
+    const query = parse(req.query);
+    let { where, orderBy, take, skip } = clause(query);
 
-    if (!suppliers) {
-      res.status(404).json({ message: "no record found for suppliers ... " })
-    } else {
-      res.status(200).json({
-        suppliers: suppliers,
-      })
+    if (query.search) {
+      where = {
+        ...where,
+        OR: [
+          { name: { contains: query.search } },
+          { company: { contains: query.search } },
+          { ice: { contains: query.search } },
+        ],
+      };
     }
 
+    const allItems = await database.supplier.count();
 
-  } catch (error) {
-    next(error)
+    const suppliers = await database.supplier.findMany({
+      where,
+      orderBy,
+      take,
+      skip,
+    });
+
+    if (query.search) {
+      suppliers.sort((a, b) =>
+        rank(a.name, query.search!) - rank(b.name, query.search!)
+      );
+    }
+
+    res.json({
+      items: suppliers,
+      allItems,
+      totalItems: suppliers.length,
+      totalPages: Math.ceil(allItems / take),
+      currentPage: query.pagination?.page ?? 1,
+    });
+
+  } catch (e) {
+    next(e);
   }
 })
 

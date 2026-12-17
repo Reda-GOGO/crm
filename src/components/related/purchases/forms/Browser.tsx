@@ -14,6 +14,8 @@ import { Item } from "./Item";
 import { TableRow, TableBody, TableCell, TableHead, TableHeader } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { usePurchaseFormReturnType } from "@/hooks/forms/usePurchaseForm";
+import type { useFilters } from "@/hooks/useFilters";
+import { useSetter } from "@/hooks/useSetter";
 
 
 type useBooleanType = {
@@ -87,6 +89,9 @@ function Content({
     onLoadMore: pagination.next,
   });
 
+  const activeCollection = useSetter("All")
+
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 pb-0">
       <List list={list}>
@@ -101,7 +106,7 @@ function Content({
                   className="min-w-0 flex-1"
                 />
                 <Badge className="flex h-8 shrink-0 p-2">
-                  <span className="text-sm">All Collections</span>
+                  <span className="text-sm">{activeCollection.value}</span>
                   <ChevronsUpDown className="ml-auto size-4" />
                 </Badge>
                 <Button variant="outline" size="sm" className="shrink-0">
@@ -110,7 +115,13 @@ function Content({
               </Row>
             )}
           </List.Search>
-          <Filtering />
+          <List.Filter>
+            {
+              (filters) => (
+                <Filtering filters={filters} setActive={activeCollection.set} />
+              )
+            }
+          </List.Filter>
         </List.Toolbar>
 
         <List.Grid className="min-h-0 flex-1 gap-0 overflow-hidden">
@@ -148,8 +159,8 @@ function Content({
                   {items.length === 0 && !list.loading && (
                     <TableRow>
                       <TableCell
-                        colSpan={columns.length + 1}
-                        className="h-24 text-center text-muted-foreground"
+                        colSpan={columns.length - 1}
+                        className="h-24 text-center text-muted-foreground w-full"
                       >
                         No products found
                       </TableCell>
@@ -177,7 +188,14 @@ function Content({
 
 type CollectionDTO = Collection & { _count: { products: number } }
 
-function Filtering() {
+function Filtering({
+  filters,
+  setActive
+}: {
+  filters: ReturnType<typeof useFilters>;
+  setActive: (value: string) => void;
+}) {
+
   const list = useList<CollectionDTO>({
     resource: "collections",
     mode: "page",
@@ -185,14 +203,37 @@ function Filtering() {
   })
 
   const collections = list.data;
+
+  const filterBy = (collection: CollectionDTO) => {
+    filters.set({ key: "collectionId", value: collection.id });
+    setActive(collection.name)
+  }
+
+  const reset = () => {
+    filters.reset()
+    setActive("All")
+  }
+
+
   return (
-    <div className="flex-1 flex-wrap px-4 py-2">
+    <div className="flex flex-wrap px-4 py-2 gap-1">
+
+      <Button
+        autoFocus
+        onClick={reset}
+        className={cn("bg-primary/80 dark:bg-muted dark:text-primary text-xs h-7 px-4 py-1 rounded-full hover:bg-primary-dark  transition-all duration-200",
+          Object.keys(filters.value).length == 0 ? "outline-none ring-2 ring-green-400" : ""
+        )}
+      >
+        <span>All</span>
+      </Button>
 
       {collections.map((collection) => (
         <Button
           key={collection.handle}
+          onClick={() => filterBy(collection)}
           className={cn("bg-gray-100 text-xs h-7 text-gray-800 px-4 py-1 rounded-full hover:bg-gray-200  transition-all duration-200",
-            false ? "outline-none ring-2 ring-green-400" : ""
+            filters.value.value === collection.id ? "outline-none ring-2 ring-green-400" : ""
           )}
         >
           <span>{collection.name}</span>

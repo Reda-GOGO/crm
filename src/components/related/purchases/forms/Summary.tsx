@@ -3,6 +3,7 @@ import { formatNumber, stringfyPrice } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Price } from "@/components/shared/Price";
 import type { usePurchaseFormReturnType } from "@/hooks/forms/usePurchaseForm";
+import { Receipt } from "lucide-react";
 
 
 export function Summary({ form }: { form: usePurchaseFormReturnType }) {
@@ -16,7 +17,12 @@ export function Summary({ form }: { form: usePurchaseFormReturnType }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm"> Payment Summary</CardTitle>
+        <CardTitle className="flex gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Receipt className="h-3.5 w-3.5 text-primary" />
+          Payment Summary
+        </CardTitle>
+
+        {/* <CardTitle className="text-sm"> Payment Summary</CardTitle> */}
       </CardHeader>
       <CardContent className="flex gap-2 flex-col">
         <div className="flex justify-between text-sm text-muted-foreground">

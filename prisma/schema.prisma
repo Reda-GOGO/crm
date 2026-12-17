@@ -357,6 +357,7 @@ model Supplier {
         phone   String?
         ice     String?
         address String?
+        company String?
 
         createdAt DateTime   @default(now())
         updatedAt DateTime   @updatedAt

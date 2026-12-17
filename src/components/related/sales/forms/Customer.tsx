@@ -282,7 +282,7 @@ function Find({ onSelect }: { onSelect: useSaleCustomerFormReturnType["set"] }) 
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search products ..."
+                    placeholder="Search customers ..."
                   />
                   <Button variant="outline" size="sm">
                     <ListFilter />
@@ -444,7 +444,7 @@ const InfiniteLoader = forwardRef<
           <div className="h-4" />
         ) : (
           <span className="text-xs text-muted-foreground opacity-50">
-            No more products to show
+            No more customers to show
           </span>
         )}
       </div>

@@ -1,46 +1,140 @@
 {
   "suppliers": [
     {
-      "name": "Acme Corp",
-      "email": "acme@example.com",
-      "phone": "123-456-7890",
-      "website": "https://www.acme.com",
-      "address": "123 Main St, Anytown, USA",
-      "products": [
-        {
-          "name": "Widget 1",
-          "description": "This is a widget",
-          "price": 100,
-          "quantity": 10
-        },
-        {
-          "name": "Widget 2",
-          "description": "This is another widget",
-          "price": 200,
-          "quantity": 20
-        }
-      ]
+      "name": "Atlas Distribution",
+      "email": "contact@atlasdistribution.ma",
+      "phone": "+212522123456",
+      "ice": "001234567000089",
+      "address": "123 Boulevard Zerktouni, Casablanca",
+      "company": "Atlas Distribution SARL",
+      "archived": false
     },
     {
-      "name": "Widget Corp",
-      "email": "widget@example.com",
-      "phone": "123-456-7890",
-      "website": "https://www.widget.com",
-      "address": "123 Main St, Anytown, USA",
-      "products": [
-        {
-          "name": "Widget 3",
-          "description": "This is a widget",
-          "price": 300,
-          "quantity": 30
-        },
-        {
-          "name": "Widget 4",
-          "description": "This is another widget",
-          "price": 400,
-          "quantity": 40
-        }
-      ]
+      "name": "Maroc Fournitures",
+      "email": "info@marocfournitures.ma",
+      "phone": "+212537654321",
+      "ice": "001234568000012",
+      "address": "45 Avenue Mohammed V, Rabat",
+      "company": "Maroc Fournitures SARL",
+      "archived": false
+    },
+    {
+      "name": "Techno Supply",
+      "email": "sales@technosupply.ma",
+      "phone": "+212522456789",
+      "ice": "001234569000045",
+      "address": "Zone Industrielle Sidi Maarouf, Casablanca",
+      "company": "Techno Supply SARL",
+      "archived": false
+    },
+    {
+      "name": "Global Equipement",
+      "email": "contact@globalequipement.ma",
+      "phone": "+212535987654",
+      "ice": "001234570000078",
+      "address": "12 Rue de Fes, Fes",
+      "company": "Global Equipement SARL",
+      "archived": false
+    },
+    {
+      "name": "Bureau Plus",
+      "email": "commercial@bureauplus.ma",
+      "phone": "+212524123987",
+      "ice": "001234571000001",
+      "address": "78 Avenue Hassan II, Marrakech",
+      "company": "Bureau Plus SARL",
+      "archived": false
+    },
+    {
+      "name": "Electro Maroc",
+      "email": "contact@electromaroc.ma",
+      "phone": "+212522789123",
+      "ice": "001234572000034",
+      "address": "Zone Industrielle Ain Sebaa, Casablanca",
+      "company": "Electro Maroc SARL",
+      "archived": false
+    },
+    {
+      "name": "Sahara Packaging",
+      "email": "sales@saharapackaging.ma",
+      "phone": "+212528456123",
+      "ice": "001234573000067",
+      "address": "25 Avenue des FAR, Agadir",
+      "company": "Sahara Packaging SARL",
+      "archived": false
+    },
+    {
+      "name": "Nord Matériaux",
+      "email": "info@nordmateriaux.ma",
+      "phone": "+212539654123",
+      "ice": "001234574000090",
+      "address": "Zone Industrielle Gzenaya, Tanger",
+      "company": "Nord Matériaux SARL",
+      "archived": false
+    },
+    {
+      "name": "Pro Clean Services",
+      "email": "contact@proclean.ma",
+      "phone": "+212535123789",
+      "ice": "001234575000023",
+      "address": "18 Boulevard Allal Ben Abdellah, Meknes",
+      "company": "Pro Clean Services SARL",
+      "archived": false
+    },
+    {
+      "name": "Digital Solutions Maroc",
+      "email": "hello@digitalsolutions.ma",
+      "phone": "+212522321654",
+      "ice": "001234576000056",
+      "address": "Technopark, Casablanca",
+      "company": "Digital Solutions Maroc SARL",
+      "archived": false
+    },
+    {
+      "name": "Alimentation Moderne",
+      "email": "contact@alimentationmoderne.ma",
+      "phone": "+212535789456",
+      "ice": "001234577000089",
+      "address": "67 Avenue des FAR, Settat",
+      "company": "Alimentation Moderne SARL",
+      "archived": false
+    },
+    {
+      "name": "Construction Pro",
+      "email": "info@constructionpro.ma",
+      "phone": "+212523456789",
+      "ice": "001234578000012",
+      "address": "Zone Industrielle, Berrechid",
+      "company": "Construction Pro SARL",
+      "archived": false
+    },
+    {
+      "name": "Office Equipment Maroc",
+      "email": null,
+      "phone": "+212522987321",
+      "ice": "001234579000045",
+      "address": "15 Rue Ibn Sina, Casablanca",
+      "company": "Office Equipment Maroc SARL",
+      "archived": false
+    },
+    {
+      "name": "Maghreb Import",
+      "email": "import@maghrebimport.ma",
+      "phone": null,
+      "ice": "001234580000078",
+      "address": "Zone Franche, Tanger",
+      "company": "Maghreb Import SARL",
+      "archived": false
+    },
+    {
+      "name": "Ancien Fournisseur",
+      "email": "ancien@example.ma",
+      "phone": "+212522111222",
+      "ice": null,
+      "address": "10 Rue de Commerce, Casablanca",
+      "company": "Ancien Fournisseur SARL",
+      "archived": true
     }
   ]
 }
+

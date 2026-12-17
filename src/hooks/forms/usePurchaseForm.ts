@@ -29,7 +29,8 @@ export function usePurchaseForm(options: FormOptions) {
       lines: lines.lines,
       totalCost,
       totalCostWithTax,
-      totalCostinLetters: stringfyPrice(totalCostWithTax)
+      totalCostinLetters: stringfyPrice(totalCostWithTax),
+      supplier: supplier.value
     }
 
     console.log("purchase info : ", purchase)

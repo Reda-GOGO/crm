@@ -23,7 +23,8 @@ function Content({ form }: { form: usePurchaseFormReturnType }) {
         <Forms.Summary form={form} />
       </div>
       <div className="col-span-12 flex flex-col gap-6 lg:col-span-4">
-        <Forms.Supplier />
+        <Forms.Supplier form={form} />
+        <Forms.Payment />
       </div>
     </div>
   )
